@@ -10,7 +10,7 @@
     };
 
     caelestia-cli = {
-      url = "github:gravesxe/caelestia-cli/all-unicode"; # Fork: all-Unicode CLI
+      url = "github:gravesxe/caelestia-cli/custom"; # Fork: all-Unicode CLI
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.caelestia-shell.follows = "";
       inputs.caelestia-lib.follows = "caelestia-lib";

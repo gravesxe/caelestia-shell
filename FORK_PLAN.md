@@ -72,14 +72,14 @@ What was checked:
 
 ## Building and syncing
 
-The `caelestia-cli` input points at the CLI fork ([gravesxe/caelestia-cli](https://github.com/gravesxe/caelestia-cli), branch `all-unicode`). Branches here work the same way: `main` mirrors upstream, `all-unicode` holds the fork.
+The `caelestia-cli` input points at the CLI fork ([gravesxe/caelestia-cli](https://github.com/gravesxe/caelestia-cli), branch `custom`). Branches here work the same way: `main` mirrors upstream, `custom` holds the fork.
 
 ```fish
 nix build .# -o result
 # testing unpushed CLI changes from a local checkout:
 nix build .#with-cli -o result-cli --override-input caelestia-cli git+file:///path/to/caelestia-cli
 # syncing:
-git switch all-unicode; git fetch upstream; git merge upstream/main
+git switch custom; git fetch upstream; git merge upstream/main
 nix flake update caelestia-cli  # pick up new CLI fork commits
 ```
 
