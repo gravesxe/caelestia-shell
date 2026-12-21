@@ -1,6 +1,6 @@
 # Fork: native pickers replacing fuzzel
 
-Fork of `caelestia-dots/shell`, paired with the CLI fork at `../caelestia-fork-all-unicode`. Status: implemented and tested in a nested headless Hyprland. Not yet wired into the NixOS config.
+Fork of `caelestia-dots/shell`, paired with the CLI fork at `../caelestia-cli`. Status: implemented and tested in a nested headless Hyprland. Not yet wired into the NixOS config.
 
 ## What fuzzel did, and what replaces it
 
@@ -77,7 +77,7 @@ The `caelestia-cli` input points at the CLI fork ([gravesxe/caelestia-cli](https
 ```fish
 nix build .# -o result
 # testing unpushed CLI changes from a local checkout:
-nix build .#with-cli -o result-cli --override-input caelestia-cli git+file:///path/to/caelestia-cli
+nix build .#with-cli -o result-cli --override-input caelestia-cli git+file://~/Projects/caelestia-cli
 # syncing:
 git switch custom; git fetch upstream; git merge upstream/main
 nix flake update caelestia-cli  # pick up new CLI fork commits
