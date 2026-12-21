@@ -65,6 +65,19 @@ class LauncherConfig : public settings::ObjectNode {
                 { u"description"_s, mark(u"Change the current colour scheme"_s) },
                 { u"command"_s, QStringList{ u"autocomplete"_s, u"scheme"_s } },
             }),
+            // Fork addition: native pickers replacing fuzzel
+            vmap({
+                { u"name"_s, markCtx(u"Emoji"_s, u"launcher action"_s) },
+                { u"icon"_s, u"mood"_s },
+                { u"description"_s, mark(u"Search emoji, emoticons and every Unicode character"_s) },
+                { u"command"_s, QStringList{ u"autocomplete"_s, u"emoji"_s } },
+            }),
+            vmap({
+                { u"name"_s, markCtx(u"Clipboard"_s, u"launcher action"_s) },
+                { u"icon"_s, u"content_paste"_s },
+                { u"description"_s, mark(u"Search and copy from the clipboard history"_s) },
+                { u"command"_s, QStringList{ u"autocomplete"_s, u"clipboard"_s } },
+            }),
             vmap({
                 { u"name"_s, markCtx(u"Wallpaper"_s, u"launcher action"_s) },
                 { u"icon"_s, u"image"_s },

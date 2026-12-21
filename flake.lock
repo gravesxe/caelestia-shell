@@ -11,16 +11,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797798149,
-        "narHash": "sha256-CCj+oauwhaqErATTdV/k12QwmFD+jPUxW0u8aKbmV/A=",
-        "owner": "caelestia-dots",
-        "repo": "cli",
-        "rev": "979a5e79299cbd4144f59435c1754093f85f9a8b",
+        "lastModified": 1797866947,
+        "narHash": "sha256-GW67qXiCo4dWJ60OMjIlrZmpf0kKgThLTVNBAcaIUms=",
+        "owner": "gravesxe",
+        "repo": "caelestia-cli",
+        "rev": "f78e72886e2fe5dcc54fce9690574945000cbbac",
         "type": "github"
       },
       "original": {
-        "owner": "caelestia-dots",
-        "repo": "cli",
+        "owner": "gravesxe",
+        "ref": "all-unicode",
+        "repo": "caelestia-cli",
         "type": "github"
       }
     },

@@ -52,6 +52,7 @@ ShellRoot {
     // Daemons
     Shortcuts {}
     IpcReceiver {}
+    Pickers {} // Fork addition
     BatteryMonitor {}
     BlurController {}
     GameMode {}

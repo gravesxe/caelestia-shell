@@ -1,5 +1,7 @@
 <h1 align=center>caelestia-shell</h1>
 
+> **All-Unicode fork.** Replaces every fuzzel picker with native Caelestia launcher modes (emoji/any Unicode character, clipboard, clipboard delete), uses [gravesxe/caelestia-cli](https://github.com/gravesxe/caelestia-cli) and bundles fonts covering ~97% of Unicode. See [FORK_PLAN.md](FORK_PLAN.md). Everything else is upstream.
+
 <div align=center>
 
 ![GitHub last commit](https://img.shields.io/github/last-commit/caelestia-dots/shell?style=for-the-badge&labelColor=101418&color=9ccbfb)

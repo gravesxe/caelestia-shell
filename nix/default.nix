@@ -17,6 +17,12 @@
   material-symbols,
   rubik,
   nerd-fonts,
+  # Fork: glyph coverage for the emoji/Unicode picker
+  noto-fonts, # most scripts (Kannada, Thai, ...)
+  noto-fonts-cjk-sans, # Han, Hangul, kana
+  noto-fonts-color-emoji, # colour emoji
+  plangothic, # rare Han (CJK Extensions B-J)
+  unifont, # last-resort fallback for everything else
   qt6,
   quickshell,
   aubio,
@@ -55,7 +61,7 @@
     ++ lib.optional withCli caelestia-cli;
 
   fontconfig = makeFontsConf {
-    fontDirectories = [material-symbols rubik nerd-fonts.caskaydia-cove];
+    fontDirectories = [material-symbols rubik nerd-fonts.caskaydia-cove noto-fonts noto-fonts-cjk-sans noto-fonts-color-emoji plangothic unifont];
   };
 
   cmakeBuildType =

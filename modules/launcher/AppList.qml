@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Caelestia.Config
+import Caelestia.Models
 import Caelestia.Scheme
 import qs.components
 import qs.components.containers
@@ -29,7 +30,7 @@ StyledListView {
     function stateForText(text: string): string {
         const prefix = GlobalConfig.launcher.actionPrefix;
         if (text.startsWith(prefix)) {
-            for (const action of ["calc", "scheme"])
+            for (const action of ["calc", "scheme", "emoji", "clipboard"]) // Fork: + emoji, clipboard
                 if (text.startsWith(`${prefix}${action} `))
                     return action;
 
@@ -47,6 +48,11 @@ StyledListView {
             return [0];
         case "scheme":
             return Schemes.query(text);
+        case "emoji": // Fork addition
+            EmojiIndex.count; // Re-query once the index finishes loading
+            return EmojiIndex.search(text.slice(`${GlobalConfig.launcher.actionPrefix}emoji `.length), 200);
+        case "clipboard": // Fork addition
+            return Clipboard.query(text.slice(`${GlobalConfig.launcher.actionPrefix}clipboard `.length));
         default:
             return Apps.search(text);
         }
@@ -111,6 +117,20 @@ StyledListView {
 
             PropertyChanges {
                 root.delegate: schemeItem
+            }
+        },
+        State {
+            name: "emoji"
+
+            PropertyChanges {
+                root.delegate: emojiItem
+            }
+        },
+        State {
+            name: "clipboard"
+
+            PropertyChanges {
+                root.delegate: clipboardItem
             }
         }
     ]
@@ -263,6 +283,30 @@ StyledListView {
         SchemeItem {
             list: root
         }
+    }
+
+    Component {
+        id: emojiItem
+
+        EmojiItem {
+            list: root
+        }
+    }
+
+    Component {
+        id: clipboardItem
+
+        ClipboardItem {
+            list: root
+        }
+    }
+
+    // Fork addition: load data when entering the picker modes
+    onRequestedStateChanged: {
+        if (requestedState === "emoji")
+            EmojiIndex.load();
+        else if (requestedState === "clipboard" && screenState.launcher)
+            Clipboard.refresh();
     }
 
     Connections {

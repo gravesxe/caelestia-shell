@@ -10,7 +10,7 @@
     };
 
     caelestia-cli = {
-      url = "github:caelestia-dots/cli";
+      url = "github:gravesxe/caelestia-cli/all-unicode"; # Fork: all-Unicode CLI
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.caelestia-shell.follows = "";
       inputs.caelestia-lib.follows = "caelestia-lib";
@@ -67,7 +67,7 @@
       in
         mkShell {
           inputsFrom = [shell shell.plugin];
-          packages = with pkgs; [clazy material-symbols rubik nerd-fonts.caskaydia-cove];
+          packages = with pkgs; [clazy material-symbols rubik nerd-fonts.caskaydia-cove noto-fonts noto-fonts-cjk-sans noto-fonts-color-emoji plangothic unifont];
           CAELESTIA_XKB_RULES_PATH = "${pkgs.xkeyboard-config}/share/xkeyboard-config-2/rules/base.lst";
         };
     });

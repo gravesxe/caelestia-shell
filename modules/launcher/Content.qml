@@ -85,6 +85,16 @@ Item {
         Keys.onEscapePressed: root.screenState.launcher = false
 
         Keys.onPressed: event => {
+            // Fork addition: Shift+Delete removes the selected entry (clipboard mode)
+            if (event.key === Qt.Key_Delete && (event.modifiers & Qt.ShiftModifier)) {
+                const item = list.currentList?.currentItem;
+                if (item && typeof item.onDeleteRequested === "function") {
+                    item.onDeleteRequested();
+                    event.accepted = true;
+                    return;
+                }
+            }
+
             if (!GlobalConfig.launcher.vimKeybinds)
                 return;
 
@@ -105,12 +115,30 @@ Item {
             }
         }
 
-        Component.onCompleted: forceActiveFocus()
+        Component.onCompleted: {
+            forceActiveFocus();
+            // Fork addition: picker IPC may have requested a mode before we existed
+            const requested = Picker.take(root.screenState);
+            if (requested)
+                text = requested;
+        }
+
+        // Fork addition: picker IPC request while the launcher already exists
+        Connections {
+            function onRequested(screenState: var, text: string): void {
+                if (screenState === root.screenState)
+                    search.text = Picker.take(screenState);
+            }
+
+            target: Picker
+        }
 
         Connections {
             function onLauncherChanged(): void {
-                if (!root.screenState.launcher)
+                if (!root.screenState.launcher) {
                     search.text = "";
+                    Clipboard.deleteMode = false; // Fork addition
+                }
             }
 
             function onSessionChanged(): void {
