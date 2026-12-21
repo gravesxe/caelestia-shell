@@ -32,7 +32,7 @@ Item {
             IconImage {
                 id: icon
 
-                asynchronous: true
+                asynchronous: false // Fork: icon loads off the GUI thread race Qt's icon loader and crash
                 Layout.alignment: Qt.AlignVCenter
                 implicitSize: details.implicitHeight
                 source: Icons.getAppIcon(Hypr.activeToplevel?.lastIpcObject.class ?? "", "image-missing")

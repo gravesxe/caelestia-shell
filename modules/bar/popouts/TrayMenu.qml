@@ -131,7 +131,7 @@ StackView {
                             active: item.modelData.icon !== ""
 
                             sourceComponent: IconImage {
-                                asynchronous: true
+                                asynchronous: false // Fork: icon loads off the GUI thread race Qt's icon loader and crash
                                 implicitSize: label.implicitHeight
 
                                 source: item.modelData.icon

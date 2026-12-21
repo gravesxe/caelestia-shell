@@ -111,7 +111,7 @@ ButtonRow {
 
                 anchors.centerIn: parent
                 implicitSize: Math.round(Tokens.font.icon.medium.pointSize * 1.3)
-                asynchronous: true
+                asynchronous: false // Fork: icon loads off the GUI thread race Qt's icon loader and crash
                 source: Quickshell.iconPath(button.modelData.identifier)
             }
         }

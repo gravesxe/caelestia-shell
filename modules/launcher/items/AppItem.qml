@@ -35,7 +35,7 @@ Item {
         IconImage {
             id: icon
 
-            asynchronous: true
+            asynchronous: false // Fork: icon loads off the GUI thread race Qt's icon loader and crash
             source: Quickshell.iconPath(root.modelData?.icon, "image-missing")
             implicitSize: parent.height * 0.8
 

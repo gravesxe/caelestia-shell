@@ -47,7 +47,7 @@ PageBase {
             spacing: Tokens.spacing.large
 
             IconImage {
-                asynchronous: true
+                asynchronous: false // Fork: icon loads off the GUI thread race Qt's icon loader and crash
                 implicitSize: Math.round(Tokens.font.icon.large.pointSize * 3)
                 source: Quickshell.iconPath(root.app?.icon, "image-missing")
             }

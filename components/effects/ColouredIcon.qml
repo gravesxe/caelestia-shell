@@ -9,7 +9,7 @@ IconImage {
 
     required property color colour
 
-    asynchronous: true
+    asynchronous: false // Fork: icon loads off the GUI thread race Qt's icon loader and crash
 
     layer.enabled: true
     layer.effect: Colouriser {
