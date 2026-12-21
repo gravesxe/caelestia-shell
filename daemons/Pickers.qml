@@ -18,6 +18,8 @@ Scope {
             return "fullscreen";
 
         const screenState = ShellState.forActive();
+        if (!screenState)
+            return "no-screen"; // no focused monitor known (e.g. not running under Hyprland)
         Picker.request(screenState, `${GlobalConfig.launcher.actionPrefix}${mode} `);
         screenState.launcher = true;
         return "ok";

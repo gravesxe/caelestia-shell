@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only build and run the post-merge checks (no merge)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,5 +35,6 @@ jobs:
       - name: Sync
         env:
           GH_TOKEN: ${{ github.token }}
+          CHECK_ONLY: ${{ inputs.check_only && '1' || '0' }}
           UPSTREAM_URL: https://github.com/caelestia-dots/shell.git
         run: bash .github/scripts/sync-upstream.sh

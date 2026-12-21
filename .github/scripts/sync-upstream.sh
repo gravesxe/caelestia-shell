@@ -4,15 +4,23 @@
 #
 # Clean merge + build passes -> pushed straight to the fork branch.
 # Conflict                   -> aborted, an issue is opened, run fails.
-# Build fails                -> merge pushed to sync/upstream, PR opened, run fails.
+# Build/checks fail          -> merge pushed to sync/upstream, PR opened, run fails.
 #
-# Env: UPSTREAM_URL (required), BRANCH (default custom), SKIP_BUILD=1, DRY_RUN=1
+# Env: UPSTREAM_URL (required), BRANCH (default custom), SKIP_BUILD=1, DRY_RUN=1,
+#      CHECK_ONLY=1 (just build + run checks on the current branch, no merge)
 set -uo pipefail
 
 : "${UPSTREAM_URL:?set UPSTREAM_URL}"
 BRANCH=${BRANCH:-custom}
 SYNC=sync/upstream
 DRY=${DRY_RUN:-0}
+
+verify() {
+  nix build .# -o result -L || return 1
+  if [ -f .github/scripts/sync-check.sh ]; then bash .github/scripts/sync-check.sh result || return 1; fi
+}
+
+if [ "${CHECK_ONLY:-0}" = 1 ]; then verify; exit $?; fi
 
 git config user.name >/dev/null || git config user.name "github-actions[bot]"
 git config user.email >/dev/null || git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -62,13 +70,13 @@ fi
 git commit -q -m "Merge upstream/main"
 
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
-  nix build .# --no-link -L || {
-    echo "Build failed after merge."
+  verify || {
+    echo "Build or checks failed after merge."
     if [ "$DRY" != 1 ]; then
       git push -f origin "$SYNC"
       if [ -z "$(gh pr list --head "$SYNC" --state open --json number -q '.[].number')" ]; then
-        gh pr create --base "$BRANCH" --head "$SYNC" --title "Upstream sync (build failing)" \
-          --body "Merging upstream/main into \`$BRANCH\` is clean but the Nix build fails. Fix on this branch, then merge."
+        gh pr create --base "$BRANCH" --head "$SYNC" --title "Upstream sync (checks failing)" \
+          --body "Merging upstream/main into \`$BRANCH\` is clean but the Nix build or post-merge checks fail (see the workflow run). Fix on this branch, then merge."
       fi
     fi
     exit 1
