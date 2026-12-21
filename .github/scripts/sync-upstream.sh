@@ -16,7 +16,7 @@ SYNC=sync/upstream
 DRY=${DRY_RUN:-0}
 
 verify() {
-  nix build .# -o result -L || return 1
+  nix build "${BUILD_TARGET:-.#}" -o result -L || return 1
   if [ -f .github/scripts/sync-check.sh ]; then bash .github/scripts/sync-check.sh result || return 1; fi
 }
 

@@ -34,6 +34,7 @@ jobs:
 
       - name: Sync
         env:
+          BUILD_TARGET: .#with-cli # what the Home Manager module installs
           GH_TOKEN: ${{ github.token }}
           CHECK_ONLY: ${{ inputs.check_only && '1' || '0' }}
           UPSTREAM_URL: https://github.com/caelestia-dots/shell.git

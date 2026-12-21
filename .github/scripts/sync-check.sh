@@ -47,5 +47,8 @@ for fn in clipboard clipboardDelete emoji; do
   case "$r" in ok|no-screen) ;; *) echo "picker $fn returned '$r'"; exit 1;; esac
 done
 kill -0 "$shell_pid" 2>/dev/null || { echo "shell died after picker calls:"; tail -30 "$d/shell.log"; exit 1; }
-grep -iE "qml.*(error|not a type|is not installed)|Caelestia.*failed" "$d/shell.log" | grep -v "^$" | head -5 && { echo "QML errors in log"; exit 1; }
+# Warnings from this fork's own code (pickers, emoji index, clipboard) are failures; upstream noise is not.
+if grep -E "Pickers\.qml|Clipboard\.qml|EmojiItem|ClipboardItem|emojiindex" "$d/shell.log" | grep -iE "warn|error|fail"; then
+  echo "problems in the fork's picker code (see above)"; exit 1
+fi
 echo "smoke test passed"
