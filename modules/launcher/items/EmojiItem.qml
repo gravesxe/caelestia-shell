@@ -48,9 +48,14 @@ Item {
             StyledText {
                 id: glyph
 
-                anchors.centerIn: parent
-                // Shrink multi-character glyphs to fit the box
-                scale: Math.min(1, (glyphBox.width - Tokens.padding.small * 2) / Math.max(1, implicitWidth))
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.small
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+
+                // Shrink the font, not the item: scaled NativeRendering text looks pixelated
+                fontSizeMode: Text.Fit
+                minimumPointSize: 1
 
                 text: root.modelData?.glyph ?? ""
                 font.pointSize: Tokens.font.title.large.pointSize
