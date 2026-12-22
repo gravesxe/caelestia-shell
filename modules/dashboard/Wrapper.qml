@@ -31,6 +31,10 @@ Item {
     readonly property bool shouldBeActive: screenState.dashboard && Config.dashboard.enabled
     property real offsetScale: shouldBeActive ? 0 : 1
 
+    // Fork: build the content once, hidden, shortly after startup. The first build compiles
+    // types and loads fonts, which would otherwise freeze the shell on first open.
+    property bool warmingUp
+
     visible: offsetScale < 1
     anchors.topMargin: (-implicitHeight - 5) * offsetScale
     implicitHeight: content.implicitHeight
@@ -41,13 +45,29 @@ Item {
         Anim {}
     }
 
+    Timer {
+        running: Config.dashboard.enabled
+        interval: 2000
+        onTriggered: {
+            root.warmingUp = true;
+            warmUpEnd.start();
+        }
+    }
+
+    Timer {
+        id: warmUpEnd
+
+        interval: 1000 // Long enough for nested async loaders to finish
+        onTriggered: root.warmingUp = false
+    }
+
     Loader {
         id: content
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
 
-        active: root.shouldBeActive || root.visible
+        active: root.shouldBeActive || root.visible || root.warmingUp
 
         sourceComponent: Content {
             screenState: root.screenState

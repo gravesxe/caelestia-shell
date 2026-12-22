@@ -34,6 +34,10 @@ The pickers are launcher modes, like `>calc` and `>wallpaper`, so they use the s
 - `VisualiserBars` draws one GPU mesh and updates at about 60 fps (the nearest rate that divides the refresh rate). Upstream paints a full-screen image with QPainter at the display's full rate, which used most of a CPU core per monitor.
 - `Visualiser.qml` only enables the blur and its mask layer when the shell draws the wallpaper. A live layer makes every change render twice.
 
+## Dashboard (fork change)
+
+`modules/dashboard/Wrapper.qml` builds the dashboard once, hidden, 2 seconds after startup. The first build compiles types and loads fonts, which froze the shell for ~80 ms on first open; later opens take ~30 ms. Loading it asynchronously instead breaks its layouts (squashed calendar, wrong tab highlight).
+
 ## Ways to open it, fastest first
 
 1. **Hyprland global shortcuts** (no process spawn): `caelestia:emoji`, `caelestia:clipboard` and `caelestia:clipboardDelete`.
