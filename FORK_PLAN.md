@@ -26,6 +26,7 @@ The pickers are launcher modes, like `>calc` and `>wallpaper`, so they use the s
 
 - `EmojiIndex` (C++, `Caelestia.Models`) runs `caelestia emoji list` once in the background at shell start: 184,681 entries. Search runs in C++ across threads and takes 1–9 ms per keystroke. QML gets at most 200 ranked results.
 - **Ranking:** whole-word matches beat word prefixes, which beat substrings. Typing the exact glyph or emoticon puts it first. Ties keep file order, which the CLI generator sorts with common characters first, including everyday Han from China's 通用规范汉字表 and Japan's Jōyō kanji.
+- **Drawing the results:** emoji mode gives the list a plain array, not a `ScriptModel`, whose diff of 200 JS objects blocked the GUI thread for ~60 ms per key. Glyphs shrink in fixed font-size steps, not with `Text.Fit`, which caused font fallback lookups of up to ~260 ms.
 - **Clipboard:** `cliphist list` is re-read each time the mode opens. It's small, so this is cheap.
 
 ## Ways to open it, fastest first

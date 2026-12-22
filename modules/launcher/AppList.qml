@@ -58,9 +58,18 @@ StyledListView {
         }
     }
 
-    model: ScriptModel {
-        values: root.resultsForText(root.displayText)
-        onValuesChanged: root.currentIndex = 0
+    // Fork: emoji results skip ScriptModel, whose diff of 200 JS objects blocks
+    // the GUI thread for ~60ms per keystroke
+    readonly property bool plainModel: displayState === "emoji"
+    readonly property var results: resultsForText(displayText)
+
+    onResultsChanged: currentIndex = 0
+    model: plainModel ? results : diffModel
+
+    ScriptModel {
+        id: diffModel
+
+        values: root.plainModel ? [] : root.results
     }
 
     spacing: Tokens.spacing.small

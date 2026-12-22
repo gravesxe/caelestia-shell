@@ -4,3 +4,6 @@
 build/
 .cache/
 logs
+
+# Local notes for Claude sessions
+/CLAUDE.md

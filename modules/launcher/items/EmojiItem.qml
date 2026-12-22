@@ -53,12 +53,21 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
 
-                // Shrink the font, not the item: scaled NativeRendering text looks pixelated
-                fontSizeMode: Text.Fit
-                minimumPointSize: 1
+                // Shrink the font, not the item: scaled NativeRendering text looks pixelated.
+                // Not Text.Fit: it tries many sizes, and each new size costs a slow font
+                // fallback lookup on the GUI thread. Use one of a few fixed steps instead.
+                readonly property real fit: width <= 0 || height <= 0 ? 1 : Math.min(1, width / Math.max(1, metrics.advanceWidth, metrics.tightBoundingRect.width), height / Math.max(1, metrics.tightBoundingRect.height))
 
-                text: root.modelData?.glyph ?? ""
-                font.pointSize: Tokens.font.title.large.pointSize
+                text: metrics.text
+                font.pointSize: metrics.font.pointSize * Math.pow(2, Math.floor(Math.log2(fit) * 4) / 4)
+
+                TextMetrics {
+                    id: metrics
+
+                    text: root.modelData?.glyph ?? ""
+                    font.family: glyph.font.family
+                    font.pointSize: Tokens.font.title.large.pointSize
+                }
             }
         }
 
