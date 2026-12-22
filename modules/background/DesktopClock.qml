@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import Caelestia.Components
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Scheme
@@ -29,6 +30,11 @@ Item {
     implicitWidth: layout.implicitWidth + (Tokens.padding.large * 4 * root.clockScale)
     implicitHeight: layout.implicitHeight + (Tokens.padding.extraLargeIncreased * root.clockScale)
 
+    // Fork: the blur and shadow would otherwise render every visualiser frame twice
+    LayerSync {
+        source: (blurLoader.item as MultiEffect)?.source ?? null
+    }
+
     Item {
         id: clockContainer
 
@@ -43,6 +49,8 @@ Item {
         }
 
         Loader {
+            id: blurLoader
+
             asynchronous: true
             anchors.fill: parent
             active: root.blurEnabled

@@ -38,6 +38,10 @@ The pickers are launcher modes, like `>calc` and `>wallpaper`, so they use the s
 
 `modules/dashboard/Wrapper.qml` builds the dashboard once, hidden, 2 seconds after startup. The first build compiles types and loads fonts, which froze the shell for ~80 ms on first open; later opens take ~30 ms. Loading it asynchronously instead breaks its layouts (squashed calendar, wrong tab highlight).
 
+## Desktop clock blur (fork change)
+
+`LayerSync` (`plugin/src/Caelestia/Components/layersync.cpp`) stops the clock's blur and shadow from rendering every visualiser frame twice (~131 -> ~66 frames/s). Qt schedules a second frame whenever a live layer changes, although the current frame already updated it. The helper drops that request, using the private `updateRequested()` signal of Qt's layer texture. If a Qt update renames the signal, the clock still looks right but the extra frames return. It must stay at the root of `DesktopClock.qml`, not inside `clockContainer`, to reach the shadow's layers.
+
 ## Ways to open it, fastest first
 
 1. **Hyprland global shortcuts** (no process spawn): `caelestia:emoji`, `caelestia:clipboard` and `caelestia:clipboardDelete`.

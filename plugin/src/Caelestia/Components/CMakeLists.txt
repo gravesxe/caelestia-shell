@@ -11,6 +11,7 @@ qml_module(caelestia-components
         linearindicatormanager.cpp
         sparklineitem.cpp
         visualiserbars.cpp
+        layersync.cpp
         roundedmask.cpp
         oklchwheel.cpp
         imageexporter.cpp
