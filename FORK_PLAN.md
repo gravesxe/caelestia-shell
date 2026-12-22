@@ -43,6 +43,10 @@ The pickers are launcher modes, like `>calc` and `>wallpaper`, so they use the s
 
 `LayerSync` (`plugin/src/Caelestia/Components/layersync.cpp`) stops the clock's blur and shadow from rendering every visualiser frame twice (~131 -> ~66 frames/s). Qt schedules a second frame whenever a live layer changes, although the current frame already updated it. The helper drops that request, using the private `updateRequested()` signal of Qt's layer texture. If a Qt update renames the signal, the clock still looks right but the extra frames return. It must stay at the root of `DesktopClock.qml`, not inside `clockContainer`, to reach the shadow's layers.
 
+## Memory (fork change)
+
+`flake.nix` builds Quickshell against a jemalloc with `thp:never,narenas:8` built in. The defaults (4 arenas per CPU thread, huge pages) wasted ~235-300 MB on a 32-thread CPU. Don't set it through `MALLOC_CONF` instead: Quickshell starts every child with its original environment, so launched apps would inherit it even if the shell unsets it. Because of this override, Quickshell is always built locally.
+
 ## Ways to open it, fastest first
 
 1. **Hyprland global shortcuts** (no process spawn): `caelestia:emoji`, `caelestia:clipboard` and `caelestia:clipboardDelete`.

@@ -49,6 +49,11 @@
         quickshell = inputs.quickshell.packages.${system}.default.override {
           withX11 = false;
           withI3 = false;
+          # Fork: by default jemalloc makes 4 arenas per CPU thread and gets huge pages, which wastes ~300 MB on a
+          # 32-thread CPU. Built in rather than set through MALLOC_CONF, which launched apps would inherit.
+          jemalloc = pkgs.jemalloc.overrideAttrs (old: {
+            configureFlags = old.configureFlags ++ ["--with-malloc-conf=thp:never,narenas:8"];
+          });
         };
         caelestia-cli = inputs.caelestia-cli.packages.${system}.default;
         caelestia-lib = inputs.caelestia-lib.packages.${system}.default;
