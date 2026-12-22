@@ -59,6 +59,9 @@ Item {
                 readonly property real fit: width <= 0 || height <= 0 ? 1 : Math.min(1, width / Math.max(1, metrics.advanceWidth, metrics.tightBoundingRect.width), height / Math.max(1, metrics.tightBoundingRect.height))
 
                 text: metrics.text
+                // U+FDFD is so wide in the default fallback font that NativeRendering draws
+                // nothing; the Nastaliq design is compact enough to draw and read
+                font.family: text === "\uFDFD" ? "Noto Nastaliq Urdu" : Tokens.font.body.small.family
                 font.pointSize: metrics.font.pointSize * Math.pow(2, Math.floor(Math.log2(fit) * 4) / 4)
 
                 TextMetrics {
