@@ -6,7 +6,7 @@
 #include <qvariant.h>
 
 #include <memory>
-#include <string>
+#include <string_view>
 #include <vector>
 
 class QProcess;
@@ -28,12 +28,29 @@ class EmojiIndex : public QObject {
 
 public:
     struct Entry {
-        QString glyph;  // what the row shows
-        QString output; // what gets copied
-        QString desc;   // search words as shown
+        QString glyph;      // what the row shows
+        QString output;     // what gets copied
+        QString desc;       // search words as shown
         QString codepoints; // "U+1F600 U+FE0F"
-        std::string haystack; // lowercase UTF-8 "glyph desc" for searching
         bool emoticon = false;
+    };
+
+    // A line of the list, as positions in Index::text
+    struct Line {
+        quint32 start;
+        quint32 size;
+        quint32 hayStart; // lowercase "glyph desc" for searching
+        quint32 haySize;
+    };
+
+    // The list is kept as text and only parsed for the rows shown: an Entry per line takes ~8x the memory.
+    // The searchable form is the line itself for most lines, the others are appended to the text.
+    struct Index {
+        QByteArray text;
+        std::vector<Line> lines;
+
+        [[nodiscard]] QString line(size_t i) const;
+        [[nodiscard]] std::string_view haystack(size_t i) const;
     };
 
     explicit EmojiIndex(QObject* parent = nullptr);
@@ -63,7 +80,7 @@ signals:
 
 private:
     QStringList m_command;
-    std::shared_ptr<const std::vector<Entry>> m_entries;
+    std::shared_ptr<const Index> m_index;
     QProcess* m_proc = nullptr;
     bool m_loading = false;
     bool m_reloadQueued = false;

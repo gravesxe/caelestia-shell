@@ -65,9 +65,26 @@ QString decodeToken(const QString& token) {
     return QString::fromUcs4(&ch, 1);
 }
 
-std::vector<EmojiIndex::Entry> parseAll(const QByteArray& output) {
-    std::vector<EmojiIndex::Entry> entries;
-    entries.reserve(static_cast<size_t>(output.count('\n')) + 1);
+// Splits a line into its glyph and words. Returns whether they are separated by two spaces, which
+// emoticons (and Nerd Font glyphs) use; everything else uses the first space.
+bool splitLine(const QString& line, QString& token, QString& desc) {
+    auto sep = line.indexOf(u"  "_s);
+    const bool twoSpaces = sep > 0;
+    if (sep <= 0)
+        sep = line.indexOf(u' ');
+
+    token = sep > 0 ? line.left(sep) : line;
+    desc = sep > 0 ? line.mid(sep).trimmed() : QString();
+    return twoSpaces;
+}
+
+EmojiIndex::Index buildIndex(const QByteArray& output) {
+    EmojiIndex::Index index;
+    index.lines.reserve(static_cast<size_t>(output.count('\n')) + 1);
+
+    QByteArray extra;
+    QString token;
+    QString desc;
 
     qsizetype start = 0;
     while (start < output.size()) {
@@ -75,17 +92,43 @@ std::vector<EmojiIndex::Entry> parseAll(const QByteArray& output) {
         if (end < 0)
             end = output.size();
 
-        EmojiIndex::Entry entry;
-        if (EmojiIndex::parseLine(QString::fromUtf8(output.constData() + start, end - start), entry))
-            entries.push_back(std::move(entry));
+        const auto raw = QByteArrayView(output).sliced(start, end - start);
+        const auto line = QString::fromUtf8(raw).trimmed();
+        if (!line.isEmpty()) {
+            splitLine(line, token, desc);
+            const auto hay = (token.toLower() + u' ' + desc.toLower()).toUtf8();
+
+            EmojiIndex::Line entry{ static_cast<quint32>(start), static_cast<quint32>(raw.size()),
+                static_cast<quint32>(start), static_cast<quint32>(raw.size()) };
+            if (hay != raw) {
+                entry.hayStart = static_cast<quint32>(output.size() + extra.size());
+                entry.haySize = static_cast<quint32>(hay.size());
+                extra += hay;
+            }
+            index.lines.push_back(entry);
+        }
 
         start = end + 1;
     }
 
-    return entries;
+    index.text.reserve(output.size() + extra.size());
+    index.text += output;
+    index.text += extra;
+    index.lines.shrink_to_fit();
+    return index;
 }
 
 } // namespace
+
+QString EmojiIndex::Index::line(size_t i) const {
+    const auto& l = lines[i];
+    return QString::fromUtf8(text.constData() + l.start, l.size);
+}
+
+std::string_view EmojiIndex::Index::haystack(size_t i) const {
+    const auto& l = lines[i];
+    return { text.constData() + l.hayStart, l.haySize };
+}
 
 EmojiIndex::EmojiIndex(QObject* parent)
     : QObject(parent)
@@ -99,7 +142,7 @@ EmojiIndex::~EmojiIndex() {
 }
 
 bool EmojiIndex::loaded() const {
-    return m_entries != nullptr;
+    return m_index != nullptr;
 }
 
 bool EmojiIndex::loading() const {
@@ -107,7 +150,7 @@ bool EmojiIndex::loading() const {
 }
 
 int EmojiIndex::count() const {
-    return m_entries ? static_cast<int>(m_entries->size()) : 0;
+    return m_index ? static_cast<int>(m_index->lines.size()) : 0;
 }
 
 QStringList EmojiIndex::command() const {
@@ -119,7 +162,7 @@ void EmojiIndex::setCommand(const QStringList& command) {
         return;
     m_command = command;
     emit commandChanged();
-    if (m_entries)
+    if (m_index)
         reload();
 }
 
@@ -128,15 +171,8 @@ bool EmojiIndex::parseLine(const QString& rawLine, Entry& entry) {
     if (line.isEmpty())
         return false;
 
-    // Emoticons (and Nerd Font glyphs) use two spaces between the glyph and its
-    // words; everything else uses the first space.
-    auto sep = line.indexOf(u"  "_s);
-    entry.emoticon = sep > 0;
-    if (sep <= 0)
-        sep = line.indexOf(u' ');
-
-    const auto token = sep > 0 ? line.left(sep) : line;
-    entry.desc = sep > 0 ? line.mid(sep).trimmed() : QString();
+    QString token;
+    entry.emoticon = splitLine(line, token, entry.desc);
     entry.output = decodeToken(token);
     entry.glyph = token;
 
@@ -144,15 +180,14 @@ bool EmojiIndex::parseLine(const QString& rawLine, Entry& entry) {
     if (entry.emoticon && entry.output.size() <= 2 && entry.desc.startsWith(u"nf-"))
         entry.emoticon = false;
 
-    entry.haystack = (token.toLower() + u' ' + entry.desc.toLower()).toStdString();
-
     // The CLI fork appends " u+xxxx" for searching; no need to show it twice
     static const QRegularExpression trailingCp(u" u\\+[0-9a-f]{4,6}$"_s);
     entry.desc.remove(trailingCp);
 
     // Han lines start with "cjk unified ideograph-4e00 han chinese kanji hanzi";
     // show the meaning and readings instead (the codepoint is shown separately)
-    static const QRegularExpression hanPrefix(u"^cjk (unified|compatibility) ideograph-[0-9a-f]+ han chinese kanji hanzi ?"_s);
+    static const QRegularExpression hanPrefix(
+        u"^cjk (unified|compatibility) ideograph-[0-9a-f]+ han chinese kanji hanzi ?"_s);
     if (entry.desc.contains(hanPrefix)) {
         entry.desc.remove(hanPrefix);
         if (entry.desc.isEmpty())
@@ -169,7 +204,7 @@ bool EmojiIndex::parseLine(const QString& rawLine, Entry& entry) {
 }
 
 void EmojiIndex::load() {
-    if (m_entries || m_loading)
+    if (m_index || m_loading)
         return;
 
     if (m_command.isEmpty()) {
@@ -211,18 +246,18 @@ void EmojiIndex::reload() {
         m_reloadQueued = true;
         return;
     }
-    m_entries.reset();
+    m_index.reset();
     emit loadedChanged();
     load();
 }
 
 void EmojiIndex::finishLoad(const QByteArray& output) {
-    auto* watcher = new QFutureWatcher<std::vector<Entry>>(this);
-    connect(watcher, &QFutureWatcher<std::vector<Entry>>::finished, this, [this, watcher]() {
-        m_entries = std::make_shared<const std::vector<Entry>>(watcher->result());
+    auto* watcher = new QFutureWatcher<Index>(this);
+    connect(watcher, &QFutureWatcher<Index>::finished, this, [this, watcher]() {
+        m_index = std::make_shared<const Index>(watcher->future().takeResult());
         watcher->deleteLater();
 
-        qCInfo(lcEmojiIndex) << "Loaded" << m_entries->size() << "entries";
+        qCInfo(lcEmojiIndex) << "Loaded" << m_index->lines.size() << "entries";
 
         m_loading = false;
         emit loadingChanged();
@@ -233,23 +268,24 @@ void EmojiIndex::finishLoad(const QByteArray& output) {
             reload();
         }
     });
-    watcher->setFuture(QtConcurrent::run(parseAll, output));
+    watcher->setFuture(QtConcurrent::run(buildIndex, output));
 }
 
 QVariantList EmojiIndex::search(const QString& query, int limit) const {
     QVariantList results;
-    if (!m_entries || limit <= 0)
+    if (!m_index || limit <= 0)
         return results;
 
     QElapsedTimer timer;
     timer.start();
 
-    const auto& entries = *m_entries;
+    const auto& index = *m_index;
+    const auto count = index.lines.size();
     const auto simplified = query.simplified();
 
     std::vector<Match> matches;
     if (simplified.isEmpty()) {
-        const auto n = std::min<size_t>(static_cast<size_t>(limit), entries.size());
+        const auto n = std::min<size_t>(static_cast<size_t>(limit), count);
         for (size_t i = 0; i < n; ++i)
             matches.push_back({ 0, static_cast<int>(i) });
     } else {
@@ -262,14 +298,14 @@ QVariantList EmojiIndex::search(const QString& query, int limit) const {
 
         // Search chunks in parallel; each returns its own matches
         std::vector<std::pair<size_t, size_t>> chunks;
-        for (size_t s = 0; s < entries.size(); s += k_chunkSize)
-            chunks.emplace_back(s, std::min(entries.size(), s + k_chunkSize));
+        for (size_t s = 0; s < count; s += k_chunkSize)
+            chunks.emplace_back(s, std::min(count, s + k_chunkSize));
 
         const auto perChunk = QtConcurrent::blockingMapped<std::vector<std::vector<Match>>>(
-            chunks, [&entries, &terms, &whole](const std::pair<size_t, size_t>& range) {
+            chunks, [&index, &terms, &whole](const std::pair<size_t, size_t>& range) {
                 std::vector<Match> out;
                 for (size_t i = range.first; i < range.second; ++i) {
-                    const std::string_view hay = entries[i].haystack;
+                    const auto hay = index.haystack(i);
                     int total = 0;
                     bool all = true;
                     for (const auto& term : terms) {
@@ -285,9 +321,13 @@ QVariantList EmojiIndex::search(const QString& query, int limit) const {
 
                     // Typing the glyph or emoticon itself puts it first
                     if (hay.size() > whole.size() && hay.compare(0, whole.size(), whole) == 0 &&
-                        hay[whole.size()] == ' ' && !entries[i].glyph.isEmpty() &&
-                        entries[i].glyph.toLower().toStdString() == whole)
-                        total += 100;
+                        hay[whole.size()] == ' ') {
+                        QString glyph;
+                        QString desc;
+                        splitLine(index.line(i).trimmed(), glyph, desc);
+                        if (glyph.toLower().toStdString() == whole)
+                            total += 100;
+                    }
 
                     out.push_back({ total, static_cast<int>(i) });
                 }
@@ -307,7 +347,8 @@ QVariantList EmojiIndex::search(const QString& query, int limit) const {
 
     results.reserve(static_cast<qsizetype>(matches.size()));
     for (const auto& m : matches) {
-        const auto& e = entries[static_cast<size_t>(m.index)];
+        Entry e;
+        parseLine(index.line(static_cast<size_t>(m.index)), e);
         results.append(QVariantMap{
             { u"glyph"_s, e.glyph },
             { u"output"_s, e.output },
