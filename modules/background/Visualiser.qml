@@ -17,6 +17,8 @@ Item {
     required property Item wallpaper
 
     readonly property bool shouldBeActive: Config.background.visualiser.enabled && (!Config.background.visualiser.autoHide || (Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true))
+    // Fork: without a wallpaper there is nothing to blur
+    readonly property bool blurEnabled: Config.background.visualiser.blur && Config.background.wallpaperEnabled
     property real offset: shouldBeActive ? 0 : screen.height * 0.2
 
     opacity: shouldBeActive ? 1 : 0
@@ -24,7 +26,7 @@ Item {
     Loader {
         asynchronous: true
         anchors.fill: parent
-        active: root.opacity > 0 && Config.background.visualiser.blur
+        active: root.opacity > 0 && root.blurEnabled
 
         sourceComponent: MultiEffect {
             source: root.wallpaper
@@ -41,7 +43,8 @@ Item {
         id: wrapper
 
         anchors.fill: parent
-        layer.enabled: true
+        // Fork: only needed as the blur mask, and a live layer makes every change render twice
+        layer.enabled: root.blurEnabled
 
         Loader {
             asynchronous: true

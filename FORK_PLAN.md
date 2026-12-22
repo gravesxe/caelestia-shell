@@ -29,6 +29,11 @@ The pickers are launcher modes, like `>calc` and `>wallpaper`, so they use the s
 - **Drawing the results:** emoji mode gives the list a plain array, not a `ScriptModel`, whose diff of 200 JS objects blocked the GUI thread for ~60 ms per key. Glyphs shrink in fixed font-size steps, not with `Text.Fit`, which caused font fallback lookups of up to ~260 ms.
 - **Clipboard:** `cliphist list` is re-read each time the mode opens. It's small, so this is cheap.
 
+## Audio visualiser (fork change)
+
+- `VisualiserBars` draws one GPU mesh and updates at about 60 fps (the nearest rate that divides the refresh rate). Upstream paints a full-screen image with QPainter at the display's full rate, which used most of a CPU core per monitor.
+- `Visualiser.qml` only enables the blur and its mask layer when the shell draws the wallpaper. A live layer makes every change render twice.
+
 ## Ways to open it, fastest first
 
 1. **Hyprland global shortcuts** (no process spawn): `caelestia:emoji`, `caelestia:clipboard` and `caelestia:clipboardDelete`.

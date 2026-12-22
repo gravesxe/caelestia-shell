@@ -40,7 +40,7 @@
   withCli ? false,
   extraRuntimeDeps ? [],
 }: let
-  version = "1.0.3";
+  version = "1.0.4";
 
   qs = quickshell.withModules [qt6.qtimageformats qt6.qtmultimedia caelestia-lib m3shapes];
 

@@ -3,12 +3,14 @@
 #include <qcolor.h>
 #include <qobject.h>
 #include <qqmlintegration.h>
-#include <qquickpainteditem.h>
+#include <qquickitem.h>
 #include <qvector.h>
 
 namespace caelestia::shell::components {
 
-class VisualiserBars : public QQuickPaintedItem {
+// Fork: drawn as a single GPU mesh and paced to ~60fps. Painting it with QPainter
+// rasterised and uploaded a full screen image on every frame.
+class VisualiserBars : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
 
@@ -23,8 +25,6 @@ class VisualiserBars : public QQuickPaintedItem {
 
 public:
     explicit VisualiserBars(QQuickItem* parent = nullptr);
-
-    void paint(QPainter* painter) override;
 
     Q_INVOKABLE void advance(qreal dt);
 
@@ -51,6 +51,10 @@ public:
 
     [[nodiscard]] bool settled() const;
 
+protected:
+    QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* data) override;
+    void geometryChange(const QRectF& newGeometry, const QRectF& oldGeometry) override;
+
 signals:
     void valuesChanged();
     void primaryColorChanged();
@@ -62,8 +66,6 @@ signals:
     void settledChanged();
 
 private:
-    void drawSide(QPainter* painter, bool rightSide);
-
     QVector<double> m_targetValues;
     QVector<double> m_displayValues;
     QColor m_primaryColor;
@@ -72,6 +74,7 @@ private:
     qreal m_spacing = 0.0;
     qreal m_centerGap = 0.2;
     int m_animationDuration = 200;
+    qreal m_pendingTime = 0.0;
     bool m_settled = true;
 };
 
