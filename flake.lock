@@ -11,11 +11,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797867583,
-        "narHash": "sha256-4lxeB5hDEYbBiZ0nEw8VVpv4UOc4lTiunwQaadHFODE=",
+        "lastModified": 1798283096,
+        "narHash": "sha256-uK/njjQMGiltKptkk5KDt0PaERk3rV+8RLLBYpJVan8=",
         "owner": "gravesxe",
         "repo": "caelestia-cli",
-        "rev": "4ec936838cc921ecfadcf9bc9625f75400e2b0ad",
+        "rev": "7df456eb99276512ea4a52582f62c165e4495566",
         "type": "github"
       },
       "original": {
@@ -86,11 +86,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798133650,
+        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
         "type": "github"
       },
       "original": {
@@ -113,11 +113,11 @@
         "rev": "9b0f339b19057f4731bf3b48293307d7ef241671",
         "revCount": 879,
         "type": "git",
-        "url": "https://git.outfoxxed.me/outfoxxed/quickshell"
+        "url": "https://git.outfoxxed.me/quickshell/quickshell"
       },
       "original": {
         "type": "git",
-        "url": "https://git.outfoxxed.me/outfoxxed/quickshell"
+        "url": "https://git.outfoxxed.me/quickshell/quickshell"
       }
     },
     "root": {
